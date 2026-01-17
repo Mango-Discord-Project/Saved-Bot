@@ -1,15 +1,18 @@
-import sqlite3
+import aiosqlite
 from pathlib import Path
 
 DB_PATH = Path("core/database/data.db")
 
-def get_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
+
+async def get_connection() -> aiosqlite.Connection:
+    conn = await aiosqlite.connect(DB_PATH)
+    conn.row_factory = aiosqlite.Row
     return conn
 
-def init_db(conn: sqlite3.Connection):
-    conn.executescript("""
+
+async def init_db(conn: aiosqlite.Connection):
+    await conn.executescript(
+        """
     CREATE TABLE IF NOT EXISTS channel_route (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         source_guild_id INTEGER,
@@ -31,5 +34,6 @@ def init_db(conn: sqlite3.Connection):
     CREATE INDEX IF NOT EXISTS idx_channel_route_source_channel
     ON channel_route (source_channel_id)
     WHERE enabled = 1;
-    """)
-    conn.commit()
+    """
+    )
+    await conn.commit()
