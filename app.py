@@ -11,7 +11,7 @@ from discord import (
 from discord.ext import commands
 
 from core import database, startup_arg
-from core.database.channel_route import ChannelRouteRepo
+from core.database.repo.route import RouteRepo
 
 dotenv.load_dotenv()
 
@@ -30,7 +30,7 @@ class SavedBot(commands.Bot):
         # 初始化資料庫（async）
         self.conn = await database.get_connection()
         await database.init_db(self.conn)
-        self.repo = ChannelRouteRepo(self.conn)
+        self.repo = RouteRepo(self.conn)
 
         self._add_command()
         
